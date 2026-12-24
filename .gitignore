@@ -4,6 +4,9 @@ out/
 # 截图/自测中间产物（原始 PNG、临时裁剪与调试图）
 scripts/raw/
 
+# 打包产物（由发布步骤重新生成）
+NeonRiverTown.zip
+
 # 本地环境
 node_modules/
 *.log
