@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>霓虹河谷小镇 · NEON RIVER TOWN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23241d4f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23ffd071'/%3E%3Ctext x='32' y='43' font-size='30' font-weight='900' text-anchor='middle' fill='%23332443' font-family='Arial'%3EN%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --ink: #17152f; --night: #1f1b3d; --plum: #34204e; --cream: #fff1d6; --gold: #ffd071; --amber: #ffb45c;
+    --coral: #ff8069; --pink: #ff9ec7; --teal: #7fe7ef; --card: rgba(22, 18, 52, 0.82); --line: rgba(255, 214, 150, 0.26);
+    --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #14122e; color: var(--cream); font-family: var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+  #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  #viewport { position: absolute; inset: 0; background: #14122e; }
+  #viewport canvas#game { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* ============ HUD ============ */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  #hud button, #hud .clickable { pointer-events: auto; }
+  .card { background: linear-gradient(160deg, rgba(33, 25, 72, 0.90), rgba(20, 17, 48, 0.80)); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 28px rgba(8, 6, 26, 0.42), inset 0 1px 0 rgba(255, 235, 200, 0.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .hidden { display: none !important; }
+
+  .brand-card { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 11px; padding: 10px 15px 10px 11px; max-width: 392px; }
+  .brand-mark { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #ffd071 0%, #ff8d70 55%, #ff6f86 100%); color: #2b1f43; display: grid; place-items: center; font-weight: 900; font-size: 25px; box-shadow: 0 0 22px rgba(255, 160, 100, 0.5), inset 0 -3px 0 rgba(92, 42, 70, 0.25); letter-spacing: -0.03em; }
+  .brand-title { font-size: 21px; font-weight: 900; letter-spacing: 0.04em; line-height: 1.15; color: #fff3dc; text-shadow: 0 2px 10px rgba(255, 150, 100, 0.35); white-space: nowrap; }
+  .brand-sub { margin-top: 3px; font-size: 10px; letter-spacing: 0.15em; color: rgba(255, 213, 148, 0.86); font-weight: 700; white-space: nowrap; }
+  .brand-loc { margin-top: 5px; font-size: 12px; display: flex; align-items: center; gap: 7px; color: rgba(255, 241, 214, 0.9); }
+  .brand-loc b { color: var(--teal); font-weight: 700; }
+  .brand-loc i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 214, 150, 0.6); display: inline-block; }
+  .brand-stats { display: flex; gap: 11px; padding-left: 12px; margin-left: 2px; border-left: 1px solid rgba(255, 214, 150, 0.2); }
+  .brand-stats .stat { text-align: center; min-width: 38px; }
+  .brand-stats b { display: block; font-size: 18px; font-weight: 900; color: var(--gold); line-height: 1.05; font-family: "Segoe UI", var(--font); }
+  .brand-stats span { display: block; font-size: 10px; color: rgba(255, 241, 214, 0.62); margin-top: 2px; white-space: nowrap; }
+
+  .right-stack { position: absolute; top: 14px; right: 14px; width: 288px; display: flex; flex-direction: column; gap: 9px; }
+  .map-card { padding: 8px 10px 10px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding: 0 2px; }
+  .card-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.13em; color: var(--gold); }
+  .map-mode { font-size: 11px; font-weight: 700; color: #33213f; background: linear-gradient(135deg, #ffe3a3, #ffbd77); border-radius: 8px; padding: 3px 8px; cursor: pointer; border: 0; font-family: var(--font); box-shadow: 0 2px 8px rgba(255, 160, 90, 0.3); }
+  .minimap-wrap { position: relative; border-radius: 11px; overflow: hidden; border: 1px solid rgba(255, 212, 150, 0.24); background: #1c183c; box-shadow: inset 0 0 20px rgba(8, 6, 28, 0.5); }
+  #minimap { display: block; width: 266px; height: 183px; }
+  .compass-n { position: absolute; top: 5px; right: 6px; width: 19px; height: 19px; border-radius: 50%; background: rgba(20, 16, 44, 0.78); border: 1px solid rgba(255, 214, 150, 0.45); color: var(--gold); font-size: 10px; font-weight: 900; display: grid; place-items: center; font-family: "Segoe UI", sans-serif; }
+  .minimap-tip { position: absolute; left: 6px; bottom: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(18, 14, 40, 0.74); font-size: 9px; color: rgba(255, 241, 214, 0.82); letter-spacing: 0.04em; }
+
+  .quest-card { padding: 10px 13px 11px; position: relative; overflow: hidden; }
+  .quest-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, #ffd071, #ff8069, #ff9ec7); }
+  .quest-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .quest-pill { font-size: 11px; font-weight: 800; color: #2c1e3f; background: linear-gradient(135deg, #ffe19c, #ffc16f); border-radius: 999px; padding: 2px 9px; letter-spacing: 0.04em; }
+  .quest-reward { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 0.02em; }
+  .quest-title { font-size: 18px; font-weight: 900; color: #fff3dc; letter-spacing: 0.03em; line-height: 1.25; margin-top: 2px; }
+  .quest-obj { margin-top: 4px; font-size: 12px; line-height: 1.5; color: rgba(255, 241, 214, 0.82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+  .quest-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; }
+  .quest-dist { color: var(--teal); font-weight: 800; }
+  .quest-giver { color: rgba(255, 241, 214, 0.6); }
+  .quest-progress { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+  .qdot { width: 16px; height: 5px; border-radius: 3px; background: rgba(255, 241, 214, 0.16); }
+  .qdot.done { background: linear-gradient(90deg, #ffd071, #ff9c70); box-shadow: 0 0 8px rgba(255, 190, 110, 0.5); }
+  .qdot.now { background: #7fe7ef; box-shadow: 0 0 10px rgba(127, 231, 239, 0.8); animation: pulseDot 1.4s ease-in-out infinite; }
+  .quest-progress .q-label { margin-left: 4px; font-size: 10px; color: rgba(255, 241, 214, 0.6); letter-spacing: 0.04em; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  .controls-card { position: absolute; left: 14px; bottom: 14px; width: 302px; padding: 9px 12px 10px; }
+  .controls-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: 0.13em; color: var(--gold); margin-bottom: 6px; }
+  .controls-head .key-hint { color: rgba(255, 241, 214, 0.52); letter-spacing: 0.04em; font-weight: 600; font-size: 10px; }
+  .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .control-grid > div { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255, 241, 214, 0.86); white-space: nowrap; }
+  kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 19px; padding: 0 6px; border-radius: 6px; background: linear-gradient(180deg, rgba(255, 239, 208, 0.96), rgba(244, 205, 154, 0.9)); color: #35243f; font-family: "Segoe UI", var(--font); font-weight: 800; font-size: 10.5px; box-shadow: 0 2px 0 rgba(92, 54, 70, 0.7), 0 3px 8px rgba(8, 6, 28, 0.35); flex-shrink: 0; line-height: 1; }
+  .control-grid kbd { min-width: 38px; }
+
+  .prompt { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 11px; border-radius: 15px; background: linear-gradient(160deg, rgba(38, 28, 76, 0.95), rgba(22, 18, 52, 0.92)); border: 1px solid rgba(255, 209, 113, 0.55); box-shadow: 0 10px 26px rgba(8, 6, 26, 0.5), 0 0 22px rgba(255, 180, 100, 0.18); max-width: 540px; }
+  .prompt kbd { min-width: 34px; height: 30px; font-size: 16px; border-radius: 9px; background: linear-gradient(145deg, #ffe3a3, #ffb35c); color: #33203b; box-shadow: 0 3px 0 #a85d4c, 0 0 16px rgba(255, 180, 100, 0.5); }
+  .prompt-main { font-size: 15px; font-weight: 800; color: #fff3dc; letter-spacing: 0.02em; white-space: nowrap; }
+  .prompt-sub { font-size: 11px; color: var(--gold); margin-top: 1px; font-weight: 600; }
+  .prompt.soft { border-color: rgba(127, 231, 239, 0.45); box-shadow: 0 10px 26px rgba(8, 6, 26, 0.5); }
+  .prompt.soft kbd { background: linear-gradient(145deg, #d7fbf7, #8ccfe6); box-shadow: 0 3px 0 #477e9a, 0 0 14px rgba(127, 231, 239, 0.45); }
+
+  .banner { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 470px; padding: 10px 20px 11px; text-align: center; border-radius: 16px; background: linear-gradient(180deg, rgba(45, 29, 78, 0.96), rgba(25, 19, 55, 0.93)); border: 1px solid rgba(255, 209, 113, 0.58); box-shadow: 0 12px 32px rgba(8, 6, 26, 0.5), 0 0 26px rgba(255, 170, 100, 0.22); animation: bannerIn 0.45s cubic-bezier(.2,.9,.25,1.25); pointer-events: none; }
+  .banner::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #ffd071, #ff8a70, #7fe7ef, transparent); border-radius: 2px; }
+  .banner-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.26em; color: var(--gold); margin-bottom: 2px; }
+  .banner-title { font-size: 22px; font-weight: 900; letter-spacing: 0.06em; color: #fff4de; text-shadow: 0 2px 12px rgba(255, 150, 100, 0.35); }
+  .banner-sub { font-size: 12px; color: rgba(255, 241, 214, 0.78); margin-top: 3px; }
+  .banner.quest { border-color: rgba(127, 231, 239, 0.58); }
+  .banner.quest .banner-kicker { color: var(--teal); }
+  @keyframes bannerIn { from { opacity: 0; transform: translate(-50%, -14px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+  .toasts { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+  .toast { display: flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: rgba(20, 16, 46, 0.86); border: 1px solid rgba(255, 214, 150, 0.25); font-size: 12px; font-weight: 700; color: #fff1d6; box-shadow: 0 6px 18px rgba(8, 6, 26, 0.35); white-space: nowrap; animation: toastIn 0.3s ease-out; }
+  .toast i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .speedo { position: absolute; right: 18px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; filter: drop-shadow(0 10px 22px rgba(8, 6, 26, 0.5)); }
+  .speedo-ring { position: relative; width: 128px; height: 128px; }
+  .speedo-ring canvas { width: 128px; height: 128px; display: block; }
+  .speedo-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 8px; }
+  .speedo-value b { font-size: 38px; line-height: 1; font-weight: 900; font-family: "Segoe UI", "Bahnschrift", var(--font); color: #fff3dc; text-shadow: 0 0 16px rgba(255, 180, 100, 0.5); font-variant-numeric: tabular-nums; }
+  .speedo-value span { font-size: 10px; letter-spacing: 0.1em; color: rgba(255, 213, 148, 0.85); margin-top: 1px; font-weight: 700; }
+  .speedo-info { display: flex; flex-direction: column; align-items: center; padding: 4px 13px 5px; border-radius: 12px; background: rgba(21, 17, 50, 0.86); border: 1px solid rgba(255, 214, 150, 0.26); margin-top: -8px; position: relative; z-index: 2; }
+  .speedo-info .car-name { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+  .speedo-info #gearLabel { font-size: 12px; font-weight: 800; color: #fff1d6; margin-top: 1px; }
+
+  .dialog { position: absolute; left: 318px; right: 18px; bottom: 16px; display: flex; align-items: stretch; gap: 14px; padding: 13px 16px 13px 14px; border-radius: 18px; background: linear-gradient(150deg, rgba(38, 27, 78, 0.97), rgba(21, 17, 50, 0.95)); border: 1px solid rgba(255, 209, 113, 0.58); box-shadow: 0 16px 40px rgba(8, 6, 26, 0.58), 0 0 30px rgba(255, 170, 100, 0.14); pointer-events: none; }
+  .dialog::before { content: ""; position: absolute; left: 108px; top: 16px; bottom: 16px; width: 1px; background: linear-gradient(180deg, transparent, rgba(255, 214, 150, 0.34), transparent); }
+  .dialog-portrait { width: 82px; height: 82px; border-radius: 16px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255, 209, 113, 0.72); background: linear-gradient(160deg, #5b3b73, #2a2352); box-shadow: 0 0 22px rgba(255, 180, 100, 0.25); align-self: center; margin-right: 8px; }
+  .dialog-portrait canvas { width: 100%; height: 100%; display: block; }
+  .dialog-body { flex: 1; min-width: 0; padding-left: 4px; }
+  .dialog-head { display: flex; align-items: baseline; gap: 9px; }
+  .dialog-name { font-size: 18px; font-weight: 900; color: #fff3dc; letter-spacing: 0.04em; }
+  .dialog-role { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+  .dialog-lines { margin-top: 5px; display: flex; flex-direction: column; gap: 2px; }
+  .dialog-lines p { font-size: 13.5px; line-height: 1.6; color: rgba(255, 241, 214, 0.94); }
+  .dialog-lines p:first-child { color: #fff7e8; }
+  .dialog-action { margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px; border-radius: 10px; background: linear-gradient(135deg, rgba(255, 209, 113, 0.22), rgba(255, 128, 105, 0.2)); border: 1px solid rgba(255, 209, 113, 0.55); font-size: 13px; font-weight: 800; color: #ffe9b6; }
+  .dialog-action kbd { min-width: 25px; height: 22px; font-size: 12px; border-radius: 6px; background: linear-gradient(145deg, #ffe3a3, #ffb35c); box-shadow: 0 2px 0 #a85d4c; }
+  .dialog-tag { position: absolute; right: 16px; top: -11px; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #ffd071, #ff9a70); color: #33203b; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; box-shadow: 0 3px 10px rgba(8, 6, 26, 0.4); }
+
+  .completion { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 470px; padding: 26px 30px 22px; text-align: center; border-radius: 22px; background: linear-gradient(165deg, rgba(49, 32, 86, 0.98), rgba(22, 18, 52, 0.97)); border: 1px solid rgba(255, 209, 113, 0.68); box-shadow: 0 24px 60px rgba(6, 4, 22, 0.7), 0 0 46px rgba(255, 170, 100, 0.25); pointer-events: none; animation: completeIn 0.5s cubic-bezier(.2,.9,.25,1.2); }
+  .completion::before { content: ""; position: absolute; inset: 8px; border-radius: 16px; border: 1px solid rgba(255, 214, 150, 0.18); pointer-events: none; }
+  .completion-badge { display: inline-block; padding: 4px 14px; border-radius: 999px; background: linear-gradient(135deg, #ffe19c, #ffb35c); color: #3a2440; font-size: 12px; font-weight: 900; letter-spacing: 0.12em; box-shadow: 0 0 18px rgba(255, 180, 100, 0.45); }
+  .completion-title { margin-top: 10px; font-size: 27px; font-weight: 900; letter-spacing: 0.04em; color: #fff4de; text-shadow: 0 2px 14px rgba(255, 150, 100, 0.35); }
+  .completion-done { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: rgba(255, 241, 214, 0.88); }
+  .completion-reward { margin: 12px auto 0; display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 16px; border-radius: 12px; background: rgba(255, 209, 113, 0.13); border: 1px solid rgba(255, 209, 113, 0.4); color: var(--gold); }
+  .completion-reward .coin { font-size: 15px; }
+  .completion-reward b { font-size: 25px; font-weight: 900; font-family: "Segoe UI", var(--font); }
+  .completion-reward span:last-child { font-size: 12px; font-weight: 700; }
+  .completion-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 214, 150, 0.2); font-size: 13px; color: rgba(255, 241, 214, 0.9); line-height: 1.55; }
+  .completion-next .next-label { display: inline-block; margin-right: 7px; padding: 2px 8px; border-radius: 6px; background: rgba(127, 231, 239, 0.16); color: var(--teal); font-size: 11px; font-weight: 800; }
+  .completion-next b { color: var(--gold); font-weight: 800; }
+  .completion-hint { margin-top: 13px; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: #ffe6b0; }
+  @keyframes completeIn { from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+  .quickbar { position: absolute; right: 16px; bottom: 186px; display: flex; flex-direction: column; gap: 7px; }
+  .quick-btn { border: 1px solid rgba(255, 214, 150, 0.28); background: rgba(23, 18, 54, 0.8); color: rgba(255, 241, 214, 0.9); font-family: var(--font); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; backdrop-filter: blur(8px); transition: background 0.15s, border-color 0.15s; white-space: nowrap; }
+  .quick-btn:hover { background: rgba(56, 38, 94, 0.92); border-color: rgba(255, 209, 113, 0.6); }
+
+  .fullmap { position: absolute; inset: 0; z-index: 30; background: rgba(9, 7, 26, 0.82); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 9px; pointer-events: auto; }
+  .fullmap-panel { width: min(860px, 86vw); border-radius: 20px; padding: 12px 16px 12px; background: linear-gradient(160deg, rgba(34, 25, 74, 0.97), rgba(18, 15, 44, 0.97)); border: 1px solid rgba(255, 209, 113, 0.45); box-shadow: 0 26px 70px rgba(4, 3, 18, 0.75); }
+  .fullmap-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .fullmap-title { font-size: 19px; font-weight: 900; letter-spacing: 0.06em; color: #fff3dc; }
+  .fullmap-title small { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 0.14em; margin-left: 8px; }
+  .fullmap-close { border: 0; border-radius: 9px; padding: 5px 12px; background: linear-gradient(135deg, #ffe3a3, #ffbd77); color: #33203f; font-weight: 800; font-family: var(--font); font-size: 12px; cursor: pointer; }
+  .fullmap-canvas-wrap { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 214, 150, 0.28); background: #171633; }
+  #fullmapCanvas { display: block; width: 100%; aspect-ratio: 3200 / 2200; height: auto; }
+  .fullmap-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin-top: 8px; font-size: 11px; color: rgba(255, 241, 214, 0.82); }
+  .fullmap-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .lg { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .lg.gold { background: #ffd071; box-shadow: 0 0 7px #ffd071; }
+  .lg.teal { background: #7fe7ef; }
+  .lg.orange { background: #ff8d62; border-radius: 2px; width: 11px; height: 7px; }
+  .lg.pink { background: #ff9ec7; border-radius: 2px; transform: rotate(45deg); width: 7px; height: 7px; }
+
+  /* ============ START SCREEN ============ */
+  .start-screen { position: absolute; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(100deg, rgba(17, 13, 43, 0.93) 0%, rgba(24, 17, 56, 0.78) 36%, rgba(27, 18, 56, 0.28) 64%, rgba(20, 14, 44, 0.10) 100%); display: flex; align-items: center; }
+  .start-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 78% 42%, transparent 35%, rgba(12, 9, 32, 0.44) 100%); }
+  .start-inner { position: relative; z-index: 2; margin-left: 6.2vw; width: min(640px, 52vw); }
+  .start-eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 209, 113, 0.12); border: 1px solid rgba(255, 209, 113, 0.42); color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: 0.18em; }
+  .start-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a70; box-shadow: 0 0 10px #ff8a70; }
+  .start-title { margin-top: 18px; font-size: clamp(58px, 7.4vw, 104px); font-weight: 900; line-height: 1.0; letter-spacing: 0.045em; background: linear-gradient(180deg, #fff8e4 0%, #ffe1a2 42%, #ffb06a 78%, #ff8069 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 rgba(63, 34, 75, 0.72)) drop-shadow(0 0 30px rgba(255, 150, 90, 0.35)); }
+  .start-en { margin-top: 5px; font-size: clamp(15px, 1.55vw, 22px); font-weight: 800; letter-spacing: 0.42em; color: #ffdc9d; text-shadow: 0 2px 12px rgba(255, 120, 90, 0.35); }
+  .start-tagline { margin-top: 18px; font-size: 15.5px; line-height: 1.8; color: rgba(255, 243, 222, 0.9); max-width: 500px; text-shadow: 0 2px 10px rgba(8, 6, 26, 0.6); }
+  .start-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; max-width: 520px; }
+  .chip { padding: 5px 11px; border-radius: 999px; background: rgba(30, 23, 64, 0.72); border: 1px solid rgba(255, 214, 150, 0.3); font-size: 11.5px; font-weight: 700; color: rgba(255, 241, 214, 0.92); }
+  .chip b { color: var(--teal); font-weight: 800; }
+  .start-btn { margin-top: 24px; display: inline-flex; align-items: center; gap: 12px; padding: 15px 30px 15px 26px; border: 0; border-radius: 18px; background: linear-gradient(135deg, #ffe49e 0%, #ffb35c 46%, #ff7d68 100%); color: #2d1d3e; font-family: var(--font); font-size: 20px; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; box-shadow: 0 8px 0 #8e4650, 0 16px 36px rgba(255, 130, 90, 0.36), 0 0 32px rgba(255, 190, 110, 0.35); transition: transform 0.12s, box-shadow 0.12s; }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 0 #8e4650, 0 20px 42px rgba(255, 130, 90, 0.46), 0 0 40px rgba(255, 190, 110, 0.45); }
+  .start-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #8e4650, 0 10px 22px rgba(255, 130, 90, 0.3); }
+  .start-btn .btn-arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2f1f44; color: #ffd071; font-size: 15px; }
+  .start-note { margin-top: 13px; font-size: 11.5px; color: rgba(255, 241, 214, 0.62); letter-spacing: 0.03em; }
+  .start-keys { position: absolute; right: 26px; bottom: 22px; z-index: 3; display: flex; flex-direction: column; gap: 7px; padding: 12px 15px; border-radius: 16px; background: rgba(20, 16, 48, 0.72); border: 1px solid rgba(255, 214, 150, 0.24); backdrop-filter: blur(10px); width: 272px; }
+  .start-keys .sk-head { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: var(--gold); margin-bottom: 1px; }
+  .start-keys .sk-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: rgba(255, 241, 214, 0.86); }
+  .start-keys .sk-row kbd { min-width: 34px; }
+  .start-foot { position: absolute; left: 6.2vw; bottom: 20px; z-index: 3; font-size: 10.5px; letter-spacing: 0.08em; color: rgba(255, 241, 214, 0.5); }
+  .start-badge { position: absolute; right: 26px; top: 22px; z-index: 3; padding: 8px 13px; border-radius: 14px; background: rgba(20, 16, 48, 0.62); border: 1px solid rgba(255, 214, 150, 0.24); text-align: right; backdrop-filter: blur(8px); }
+  .start-badge b { display: block; font-size: 12px; letter-spacing: 0.12em; color: var(--gold); font-weight: 800; }
+  .start-badge span { display: block; font-size: 10px; color: rgba(255, 241, 214, 0.68); margin-top: 2px; letter-spacing: 0.08em; }
+
+  /* 截图模式：只保留 HUD 与渲染画面 */
+  body.shot-mode .start-screen { display: none !important; }
+  body.shot-mode .quickbar { display: none !important; }
+  @media (max-height: 680px) {
+    .brand-card { padding: 8px 12px 8px 9px; }
+    .brand-title { font-size: 18px; }
+    .right-stack { width: 268px; }
+    #minimap { width: 246px; height: 169px; }
+    .controls-card { width: 286px; padding: 7px 10px 8px; }
+    .control-grid > div { font-size: 10.5px; }
+    .quest-title { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="viewport"><canvas id="game" tabindex="0" aria-label="霓虹河谷小镇游戏画面"></canvas></div>
+
+  <div id="hud" class="hidden">
+    <!-- 左上：品牌与资源 -->
+    <section class="card brand-card">
+      <div class="brand-mark">N</div>
+      <div class="brand-text">
+        <div class="brand-title">霓虹河谷小镇</div>
+        <div class="brand-sub">NEON RIVER TOWN · <span id="clockLabel">18:42 黄昏</span></div>
+        <div class="brand-loc"><b id="districtLabel">河畔集市</b><i></i><span id="areaHint">南岸 · 灯火最盛处</span></div>
+      </div>
+      <div class="brand-stats">
+        <div class="stat"><b id="coinCount">0</b><span>星币</span></div>
+        <div class="stat"><b id="cardCount">0/6</b><span>明信片</span></div>
+      </div>
+    </section>
+
+    <!-- 右上：小地图 + 委托面板 -->
+    <div class="right-stack">
+      <section class="card map-card">
+        <div class="card-head"><span class="card-kicker">河谷导览 · RIVER MAP</span><button class="map-mode" id="mapModeBtn" type="button">M 全图</button></div>
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="524" height="360"></canvas>
+          <div class="compass-n">N</div>
+          <div class="minimap-tip" id="miniTip">金线 = 当前委托路线</div>
+        </div>
+      </section>
+      <section class="card quest-card">
+        <div class="quest-top"><span class="quest-pill" id="questStep">第 1 / 6 站</span><span class="quest-reward" id="questReward">★ 30 星币</span></div>
+        <div class="quest-title" id="questTitle">黄昏巡游的邀约</div>
+        <div class="quest-obj" id="questObjective">在南岸河畔集市找到灯笼摊主阿葵，接取今晚的黄昏委托</div>
+        <div class="quest-meta"><span class="quest-dist" id="questDist">目标 · 80m</span><span class="quest-giver" id="questGiver">委托人 · 阿葵</span></div>
+        <div class="quest-progress" id="questProgress"></div>
+      </section>
+    </div>
+
+    <!-- 左下：操作说明 -->
+    <section class="card controls-card">
+      <div class="controls-head"><span>操作指南 · CONTROLS</span><span class="key-hint">键盘 + 鼠标</span></div>
+      <div class="control-grid">
+        <div><kbd>WASD</kbd><span>步行 / 驾驶</span></div>
+        <div><kbd>Shift</kbd><span>冲刺</span></div>
+        <div><kbd>F</kbd><span>上车 / 下车</span></div>
+        <div><kbd>E</kbd><span>对话 / 互动</span></div>
+        <div><kbd>Space</kbd><span>手刹 / 停车</span></div>
+        <div><kbd>Q</kbd><span>鸣笛</span></div>
+        <div><kbd>滚轮</kbd><span>缩放镜头</span></div>
+        <div><kbd>M</kbd><span>打开全图</span></div>
+        <div><kbd>N</kbd><span>静音开关</span></div>
+        <div><kbd>H</kbd><span>帮助面板</span></div>
+      </div>
+    </section>
+
+    <!-- 底部中央：上下文互动提示 -->
+    <div id="prompt" class="prompt hidden">
+      <kbd id="promptKey">E</kbd>
+      <div><div class="prompt-main" id="promptText"></div><div class="prompt-sub" id="promptSub"></div></div>
+    </div>
+
+    <!-- 顶部中央：抵达 / 新委托横幅 -->
+    <div id="banner" class="banner hidden">
+      <div class="banner-kicker" id="bannerKicker">ARRIVAL · 抵达</div>
+      <div class="banner-title" id="bannerTitle"></div>
+      <div class="banner-sub" id="bannerSub"></div>
+    </div>
+    <div id="toasts" class="toasts"></div>
+
+    <!-- 右下：驾驶仪表 -->
+    <div id="speedo" class="speedo hidden">
+      <div class="speedo-ring">
+        <canvas id="speedoGauge" width="256" height="256"></canvas>
+        <div class="speedo-value"><b id="speedVal">0</b><span>KM/H</span></div>
+      </div>
+      <div class="speedo-info"><span class="car-name">小橘 · ORANGE HATCH</span><span id="gearLabel">D 前进</span></div>
+    </div>
+
+    <!-- 底部：NPC 对话 -->
+    <div id="dialog" class="dialog hidden">
+      <div class="dialog-portrait"><canvas id="portrait" width="192" height="192"></canvas></div>
+      <div class="dialog-body">
+        <div class="dialog-head"><span class="dialog-name" id="dialogName">阿葵</span><span class="dialog-role" id="dialogRole">河畔集市 · 灯笼摊主</span></div>
+        <div class="dialog-lines" id="dialogLines"></div>
+        <div class="dialog-action"><kbd>E</kbd><span id="dialogAction">接受委托 · 去钟楼</span></div>
+      </div>
+      <div class="dialog-tag">委托对话</div>
+    </div>
+
+    <!-- 中央：委托完成卡 -->
+    <div id="completion" class="completion hidden">
+      <div class="completion-badge" id="completionBadge">委托完成 · QUEST CLEAR</div>
+      <div class="completion-title" id="completionTitle"></div>
+      <div class="completion-done" id="completionDone"></div>
+      <div class="completion-reward"><span class="coin">★</span><b id="completionReward">+80</b><span>星币</span></div>
+      <div class="completion-next"><span class="next-label" id="completionNextLabel">下一站</span><span id="completionNext"></span></div>
+      <div class="completion-hint"><kbd>E</kbd><span id="completionHint">收下奖励 · 前往下一站</span></div>
+    </div>
+
+    <!-- 全图覆盖层 -->
+    <div id="fullmap" class="fullmap hidden">
+      <div class="fullmap-panel">
+        <div class="fullmap-head">
+          <div class="fullmap-title">霓虹河谷小镇 · 导览全图<small>NEON RIVER TOWN MAP</small></div>
+          <button class="fullmap-close" id="fullmapClose" type="button">关闭 M</button>
+        </div>
+        <div class="fullmap-canvas-wrap"><canvas id="fullmapCanvas" width="960" height="660"></canvas></div>
+        <div class="fullmap-legend">
+          <span><i class="lg gold"></i>当前委托路线与目标</span>
+          <span><i class="lg teal"></i>玩家 / 地标</span>
+          <span><i class="lg orange"></i>车辆（小橘与镇上车辆）</span>
+          <span><i class="lg pink"></i>未拾取明信片</span>
+          <span>六站委托：集市 → 钟楼 → 车站 → 农场 → 观景台 → 灯塔</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quickbar">
+      <button class="quick-btn" id="btnMap" type="button">全图 M</button>
+      <button class="quick-btn" id="btnMute" type="button">声音 N</button>
+      <button class="quick-btn" id="btnHelp" type="button">帮助 H</button>
+    </div>
+  </div>
+
+  <!-- 开始界面 -->
+  <div id="startScreen" class="start-screen">
+    <div class="start-inner">
+      <div class="start-eyebrow"><i></i>MAKE.FUN · OPEN WORLD GAME</div>
+      <div class="start-title">霓虹河谷小镇</div>
+      <div class="start-en">NEON RIVER TOWN</div>
+      <div class="start-tagline">十八点四十二分，镜河被晚霞染成一条金色的路。穿过霓虹大桥，在六处地标之间赴一场黄昏巡游——步行，或者钻进小橘的副驾。</div>
+      <div class="start-chips">
+        <span class="chip"><b>6</b> 站地标委托链</span>
+        <span class="chip"><b>F</b> 一键上车 / 下车</span>
+        <span class="chip"><b>活</b> 行人 · 车流 · 集市</span>
+        <span class="chip"><b>纯 Canvas 2D</b> 离线可玩</span>
+      </div>
+      <button id="startBtn" class="start-btn" type="button">开始黄昏巡游<span class="btn-arrow">▶</span></button>
+      <div class="start-note">点击开始后启用程序化音效 · 支持键盘与鼠标操作 · 滚轮缩放镜头</div>
+    </div>
+    <div class="start-badge"><b>黄昏 · 18:42</b><span>镜河穿镇 · 灯火初上</span></div>
+    <div class="start-keys">
+      <div class="sk-head">操作速览 · CONTROLS</div>
+      <div class="sk-row"><kbd>WASD</kbd><span>步行 / 驾驶</span><kbd>Shift</kbd><span>冲刺</span></div>
+      <div class="sk-row"><kbd>F</kbd><span>上车 / 下车</span><kbd>E</kbd><span>对话 / 互动</span></div>
+      <div class="sk-row"><kbd>Space</kbd><span>手刹</span><kbd>Q</kbd><span>鸣笛</span></div>
+      <div class="sk-row"><kbd>滚轮</kbd><span>缩放镜头</span><kbd>M</kbd><span>导览全图</span></div>
+      <div class="sk-row"><kbd>N</kbd><span>静音</span><kbd>H</kbd><span>帮助</span></div>
+    </div>
+    <div class="start-foot">原创开放世界 · 全部画面由 Canvas 2D 代码实时绘制 · 无外部素材</div>
+  </div>
+</div>
+
+<script defer src="./src/config.js"></script>
+<script defer src="./src/utils.js"></script>
+<script defer src="./src/world-data.js"></script>
+<script defer src="./src/input.js"></script>
+<script defer src="./src/audio.js"></script>
+<script defer src="./src/buildings.js"></script>
+<script defer src="./src/terrain.js"></script>
+<script defer src="./src/scenery.js"></script>
+<script defer src="./src/journey.js"></script>
+<script defer src="./src/life.js"></script>
+<script defer src="./src/hud.js"></script>
+<script defer src="./src/renderer.js"></script>
+<script defer src="./src/shots.js"></script>
+<script defer src="./src/main.js"></script>
+</body>
+</html>

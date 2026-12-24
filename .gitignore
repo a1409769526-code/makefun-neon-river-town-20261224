@@ -1,0 +1,11 @@
+# 构建产物（由 `MAKEFUN_OUTPUT_DIR=out node main.ts` 生成）
+out/
+
+# 截图/自测中间产物（原始 PNG、临时裁剪与调试图）
+scripts/raw/
+
+# 本地环境
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

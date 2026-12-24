@@ -1,0 +1,368 @@
+{
+  "steps": [
+    {
+      "name": "start",
+      "started": true,
+      "mode": "game",
+      "hudHidden": false,
+      "startHidden": true,
+      "p": {
+        "x": 1372,
+        "y": 1602
+      },
+      "cam": {
+        "x": 1359.6417716082965,
+        "y": 1598.1630687246425,
+        "zoom": 0.96
+      }
+    },
+    {
+      "name": "walk-W",
+      "from": {
+        "x": 1372,
+        "y": 1602
+      },
+      "to": {
+        "x": 1372,
+        "y": 1482.9888,
+        "facing": -1.5708249537830732,
+        "moving": false,
+        "walkPhase": 7.7673599999999965
+      },
+      "dy": -119
+    },
+    {
+      "name": "sprint-D",
+      "dx": 148.7,
+      "dy": 0
+    },
+    {
+      "name": "water-block",
+      "x": 1200,
+      "y": 1026.8464000000001,
+      "inWater": false,
+      "rd": 220.17054352175998
+    },
+    {
+      "name": "talk-akui",
+      "dialog": {
+        "name": "阿葵",
+        "action": "accept",
+        "actionText": "接受委托 · 去钟楼"
+      },
+      "dialogHidden": false,
+      "promptHidden": true
+    },
+    {
+      "name": "accept-quest",
+      "stage": 1,
+      "coins": 30,
+      "completed": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "banner": "新委托 · 校准暮光钟",
+      "route": {
+        "n": 20,
+        "len": 1528,
+        "target": [
+          1442,
+          884
+        ]
+      },
+      "questStep": "第 2 / 6 站",
+      "questTitle": "校准暮光钟",
+      "questObjective": "沿霓虹大桥向北，到暮光钟楼校准十八点四十二分的钟摆",
+      "questDist": "目标 · 1528m 路线",
+      "coinText": "30",
+      "toasts": 2
+    },
+    {
+      "name": "enter-car",
+      "driving": true,
+      "car": {
+        "x": 1314.5,
+        "y": 1413.8,
+        "heading": 3.1,
+        "gear": "P 驻车"
+      },
+      "onRoadDist": 0,
+      "speedHidden": false
+    },
+    {
+      "name": "drive-accel",
+      "speed": 256.8,
+      "x": 1500,
+      "y": 1230.7,
+      "kmh": 72,
+      "speedText": "72",
+      "gear": "D 前进"
+    },
+    {
+      "name": "cross-bridge",
+      "mid": {
+        "x": 1581,
+        "y": 1224.1,
+        "speed": 118.3,
+        "onBridge": true,
+        "district": "霓虹大桥"
+      },
+      "end": {
+        "x": 1581,
+        "y": 794.2,
+        "speed": 308,
+        "onBridge": false,
+        "inWater": false,
+        "district": "暮光钟楼",
+        "routeLen": 149
+      }
+    },
+    {
+      "name": "bridge-rail",
+      "x": 1497.1,
+      "y": 1100,
+      "speed": 10.8,
+      "inWater": false,
+      "onBridge": true,
+      "insideDeck": true,
+      "carSpeedAbs": 10.756206684414355
+    },
+    {
+      "name": "reverse",
+      "speed": -96.5,
+      "gear": "R 倒车",
+      "x": 1500,
+      "y": 1380.1
+    },
+    {
+      "name": "exit-car",
+      "driving": false,
+      "p": {
+        "x": 1536,
+        "y": 1378.1,
+        "inWater": false
+      },
+      "distCar": 36
+    },
+    {
+      "name": "station-clock",
+      "pre": {
+        "stage": 1,
+        "prompt": "校准钟摆",
+        "promptShown": true,
+        "banner": "抵达地标 · 暮光钟楼"
+      },
+      "post": {
+        "stage": 2,
+        "coins": 125,
+        "completed": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "completion": {
+          "title": "校准暮光钟",
+          "allDone": false,
+          "reward": 80,
+          "next": "云杉车站"
+        },
+        "compHidden": false,
+        "route": 659,
+        "allDone": false
+      }
+    },
+    {
+      "name": "station-station",
+      "pre": {
+        "stage": 2,
+        "prompt": "取回旧唱片",
+        "promptShown": true,
+        "banner": "抵达地标 · 云杉车站"
+      },
+      "post": {
+        "stage": 3,
+        "coins": 225,
+        "completed": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "completion": {
+          "title": "末班车的唱片",
+          "allDone": false,
+          "reward": 100,
+          "next": "金穗农场"
+        },
+        "compHidden": false,
+        "route": 2236,
+        "allDone": false
+      }
+    },
+    {
+      "name": "station-farm",
+      "pre": {
+        "stage": 3,
+        "prompt": "收下夕照南瓜",
+        "promptShown": true,
+        "banner": "抵达地标 · 金穗农场"
+      },
+      "post": {
+        "stage": 4,
+        "coins": 345,
+        "completed": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "completion": {
+          "title": "南瓜与晚风",
+          "allDone": false,
+          "reward": 120,
+          "next": "河谷观景台"
+        },
+        "compHidden": false,
+        "route": 2206,
+        "allDone": false
+      }
+    },
+    {
+      "name": "station-overlook",
+      "pre": {
+        "stage": 4,
+        "prompt": "点亮观景镜",
+        "promptShown": true,
+        "banner": "抵达地标 · 河谷观景台"
+      },
+      "post": {
+        "stage": 5,
+        "coins": 495,
+        "completed": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "completion": {
+          "title": "点亮观景镜",
+          "allDone": false,
+          "reward": 150,
+          "next": "归航灯塔"
+        },
+        "compHidden": false,
+        "route": 2311,
+        "allDone": false
+      }
+    },
+    {
+      "name": "station-lighthouse",
+      "pre": {
+        "stage": 5,
+        "prompt": "点亮归航灯 · 完成黄昏巡游",
+        "promptShown": true,
+        "banner": "抵达地标 · 归航灯塔"
+      },
+      "post": {
+        "stage": 6,
+        "coins": 795,
+        "completed": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "completion": {
+          "title": "黄昏的归航灯",
+          "allDone": true,
+          "reward": 300,
+          "next": ""
+        },
+        "compHidden": false,
+        "route": null,
+        "allDone": true
+      }
+    },
+    {
+      "name": "all-done",
+      "stage": 6,
+      "coins": 795,
+      "allDone": true,
+      "route": null,
+      "questTitle": "黄昏巡游 · 圆满落幕",
+      "questStep": "巡游完成 · 6 / 6",
+      "questDist": "自由探索中",
+      "cardText": "1/6",
+      "coinText": "795"
+    },
+    {
+      "name": "postcard",
+      "cardTest": {
+        "id": "pier",
+        "x": 2610,
+        "y": 1246
+      },
+      "cardAfter": {
+        "collected": [
+          "bridge:true",
+          "pier:true",
+          "windmill:false",
+          "hill:false",
+          "clock:false",
+          "station:false"
+        ],
+        "coins": 810,
+        "cardText": "2/6"
+      }
+    },
+    {
+      "name": "fullmap",
+      "mapState": {
+        "open": true,
+        "hidden": false,
+        "canvasNonEmpty": true
+      },
+      "mapClosed": {
+        "open": false,
+        "hidden": true
+      }
+    },
+    {
+      "name": "help",
+      "help": {
+        "helpOpen": true,
+        "startHidden": false,
+        "btnText": "继续黄昏巡游▶"
+      },
+      "helpClosed": {
+        "helpOpen": false,
+        "startHidden": true
+      }
+    },
+    {
+      "name": "minimap",
+      "w": 524,
+      "h": 360,
+      "sampledOpaque": 1887
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "pass": true,
+  "logs": []
+}

@@ -1,0 +1,161 @@
+{
+  "shots": [
+    {
+      "name": "panorama",
+      "file": "D:\\NeonRiverTown\\scripts\\raw\\panorama.png",
+      "size": 1201535,
+      "info": {
+        "ok": true,
+        "mode": "shot",
+        "shot": "panorama",
+        "clock": 14.2,
+        "stage": 1,
+        "coins": 30,
+        "cards": 0,
+        "driving": false,
+        "cam": {
+          "x": 1807,
+          "y": 1210,
+          "zoom": 0.46
+        },
+        "player": {
+          "x": 1372,
+          "y": 1602
+        },
+        "car": {
+          "x": 1590,
+          "y": 1414
+        },
+        "dialog": null,
+        "completion": null,
+        "banner": null,
+        "toasts": 0,
+        "route": {
+          "n": 20,
+          "len": 1479
+        },
+        "hudHidden": false,
+        "bodyClass": "shot-mode",
+        "startHidden": true
+      }
+    },
+    {
+      "name": "bridge",
+      "file": "D:\\NeonRiverTown\\scripts\\raw\\bridge.png",
+      "size": 1083237,
+      "info": {
+        "ok": true,
+        "mode": "shot",
+        "shot": "bridge",
+        "clock": 20.6,
+        "stage": 1,
+        "coins": 45,
+        "cards": 1,
+        "driving": true,
+        "cam": {
+          "x": 1598,
+          "y": 1056,
+          "zoom": 0.86
+        },
+        "player": {
+          "x": 1581,
+          "y": 1124
+        },
+        "car": {
+          "x": 1581,
+          "y": 1124
+        },
+        "dialog": null,
+        "completion": null,
+        "banner": null,
+        "toasts": 0,
+        "route": {
+          "n": 8,
+          "len": 537
+        },
+        "hudHidden": false,
+        "bodyClass": "shot-mode",
+        "startHidden": true
+      }
+    },
+    {
+      "name": "market",
+      "file": "D:\\NeonRiverTown\\scripts\\raw\\market.png",
+      "size": 1064145,
+      "info": {
+        "ok": true,
+        "mode": "shot",
+        "shot": "market",
+        "clock": 16.4,
+        "stage": 0,
+        "coins": 0,
+        "cards": 0,
+        "driving": false,
+        "cam": {
+          "x": 1388,
+          "y": 1590,
+          "zoom": 1
+        },
+        "player": {
+          "x": 1372,
+          "y": 1602
+        },
+        "car": {
+          "x": 1594,
+          "y": 1412
+        },
+        "dialog": "接受委托 · 去钟楼",
+        "completion": null,
+        "banner": null,
+        "toasts": 0,
+        "route": {
+          "n": 2,
+          "len": 78
+        },
+        "hudHidden": false,
+        "bodyClass": "shot-mode",
+        "startHidden": true
+      }
+    },
+    {
+      "name": "lighthouse",
+      "file": "D:\\NeonRiverTown\\scripts\\raw\\lighthouse.png",
+      "size": 1068880,
+      "info": {
+        "ok": true,
+        "mode": "shot",
+        "shot": "lighthouse",
+        "clock": 18.7,
+        "stage": 5,
+        "coins": 510,
+        "cards": 2,
+        "driving": false,
+        "cam": {
+          "x": 2366,
+          "y": 1302,
+          "zoom": 0.88
+        },
+        "player": {
+          "x": 2356,
+          "y": 1442
+        },
+        "car": {
+          "x": 2436,
+          "y": 1482
+        },
+        "dialog": null,
+        "completion": null,
+        "banner": "抵达地标 · 归航灯塔",
+        "toasts": 0,
+        "route": {
+          "n": 2,
+          "len": 106
+        },
+        "hudHidden": false,
+        "bodyClass": "shot-mode",
+        "startHidden": true
+      }
+    }
+  ],
+  "errors": []
+}
